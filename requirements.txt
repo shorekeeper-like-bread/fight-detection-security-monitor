@@ -1,0 +1,13 @@
+# torch va torchvision KHONG nam o day: tools/install.py chon dung ban GPU/CPU va cai truoc.
+ultralytics==8.4.218
+lap==0.5.14
+numpy==2.3.5
+opencv-python==4.10.0.84
+imageio-ffmpeg==0.8.2
+pillow==13.0.0
+fastapi==0.168.4
+uvicorn==0.58.0
+websockets==17.4
+psutil
+pytest
+httpx

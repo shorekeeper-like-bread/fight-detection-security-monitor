@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Giám sát ẩn danh</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Giám sát ẩn danh</h1>
+  <p class="chip" id="src-chip"><span class="dot"></span><span id="src-text">Chưa có nguồn hình</span></p>
+  <p class="chip" id="mode-chip"><span class="dot"></span><span id="mode-text">Ẩn danh tuyệt đối</span></p>
+  <p class="stat"><span id="device">Đang nạp mô hình</span></p>
+  <p class="stat"><b id="fps">0</b> khung/giây</p>
+  <p class="stat"><b id="people">0</b> người</p>
+</header>
+
+<div class="bar warn" id="audio-bar" hidden>
+  <span>Còi đang bị trình duyệt chặn.</span><button id="audio-on">Bấm để bật còi</button>
+</div>
+<div class="bar alarm" id="alarm-bar" role="alert" hidden>
+  <strong id="alarm-text"></strong><button id="alarm-mute">Tắt tiếng lần này</button>
+</div>
+
+<main>
+  <div class="left">
+    <section class="stage" id="stage" aria-label="Hình giám sát">
+      <img id="feed" alt="Hình đã ẩn danh từ camera">
+      <svg id="draw" hidden tabindex="0" role="application"
+           aria-label="Vẽ vùng cấm. Dùng phím mũi tên để di chuyển, phím cách để đặt đỉnh, Enter để đóng vùng, Escape để huỷ."></svg>
+      <p class="solo-tag" id="solo-tag" hidden><b>ĐANG TEST 1 NGƯỜI</b> Đứng nghiêng, đấm sang ngang màn hình. Đấm thẳng vào ống kính sẽ không lên điểm.</p>
+      <div class="cover" id="cover"><div>
+        <h2 id="cover-title"></h2><p id="cover-text"></p>
+        <ol id="cover-steps" hidden>
+          <li>Cài app <b>IP Webcam</b> hoặc <b>DroidCam</b> trên điện thoại, đặt mật khẩu rồi bấm Start.</li>
+          <li>Bấm <b>Tìm điện thoại</b> ở cột bên cạnh, hoặc gõ địa chỉ đang hiện trên app vào ô <b>Địa chỉ camera</b>. Có thể dùng webcam USB hoặc video có sẵn.</li>
+          <li>Bấm <b>Kết nối</b>, sau đó chọn <b>Làm mờ nền</b> để căn góc máy.</li>
+        </ol>
+        <button id="cover-action" class="primary" hidden></button>
+      </div></div>
+    </section>
+    <div class="draw-tools" id="draw-tools" hidden>
+      <button id="draw-done" class="primary" disabled>Xong</button>
+      <button id="draw-undo" disabled>Bỏ đỉnh cuối</button>
+      <button id="draw-cancel">Huỷ</button>
+      <span id="draw-help">Bấm chuột vào các góc của vùng cần canh.</span>
+    </div>
+    <div class="play-tools" id="play-tools" hidden>
+      <button id="play-pause">Tạm dừng</button><button id="play-restart">Chạy lại từ đầu</button>
+      <button id="play-loop" aria-pressed="true">Lặp lại</button>
+    </div>
+    <ul class="hints" id="hints" aria-live="polite"></ul>
+
+    <section class="score" aria-label="Điểm bạo lực">
+      <div class="score-head">
+        <span>Điểm bạo lực</span><b id="score">0%</b><span id="state" class="state">BÌNH THƯỜNG</span>
+      </div>
+      <div class="meter" id="meter" role="meter" aria-label="Điểm bạo lực" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <i id="meter-fill"></i><u id="meter-mark"></u>
+      </div>
+      <canvas id="wave" height="64" aria-hidden="true"></canvas>
+      <p class="fine wave-cap"><span>60 giây trước</span><span id="mark-text">Vạch ngưỡng 75%</span><span>bây giờ</span></p>
+    </section>
+
+    <section class="log" aria-label="Nhật ký cảnh báo">
+      <div class="log-head"><h2>Nhật ký cảnh báo</h2><button id="open-folder">Mở thư mục lưu clip</button></div>
+      <p class="fine" id="keep-rule"></p>
+      <div class="advice" id="advice" hidden><span></span><button id="advice-set" hidden></button></div>
+      <p class="empty" id="log-empty">Chưa có cảnh báo nào. Khi có, bấm Xem để phát lại clip khung xương ngay tại đây.</p>
+      <ul id="log"></ul>
+    </section>
+  </div>
+
+  <aside>
+    <section>
+      <h2>Nguồn hình</h2>
+      <div class="seg" id="tabs" role="group" aria-label="Loại nguồn hình">
+        <button data-tab="url" aria-pressed="true">Wi-Fi</button><button data-tab="usb" aria-pressed="false">USB</button><button data-tab="file" aria-pressed="false">Video</button>
+      </div>
+      <form id="src-form" autocomplete="off">
+        <div data-panel="url">
+          <button type="button" id="find">Tìm điện thoại</button>
+          <div class="found" id="found"></div>
+          <label>Địa chỉ camera<input id="url" name="camera-url" type="text" inputmode="url" spellcheck="false" placeholder="http://192.168.1.5:8080/video"></label>
+          <p class="fine">IP Webcam dùng cổng 8080, DroidCam dùng cổng 4747. Cuối địa chỉ là /video.</p>
+          <div class="two">
+            <label>Tên đăng nhập<input id="user" type="text" spellcheck="false" autocomplete="off"></label>
+            <label>Mật khẩu<input id="pass" type="password" autocomplete="new-password"></label>
+          </div>
+        </div>
+        <div data-panel="usb" hidden>
+          <label>Camera<select id="usb"><option value="">Chưa quét</option></select></label>
+          <button type="button" id="scan">Quét camera</button>
+        </div>
+        <div data-panel="file" hidden>
+          <button type="button" id="pick">Chọn video</button>
+          <label>Đường dẫn video<input id="path" type="text" spellcheck="false" placeholder="Chưa chọn"></label>
+          <p class="fine">Video được mở tại chỗ, không sao chép và không gửi đi đâu.</p>
+        </div>
+        <p class="error" id="src-error" role="alert"></p>
+        <div class="two"><button id="connect" class="primary">Kết nối</button><button type="button" id="stop" disabled>Dừng</button></div>
+        <div class="two"><button type="button" id="rotate">Xoay 90°</button><button type="button" id="mirror" aria-pressed="false">Lật ngang</button></div>
+      </form>
+    </section>
+
+    <section>
+      <h2>Riêng tư</h2>
+      <div class="modes" id="modes" role="group" aria-label="Chế độ hiển thị">
+        <button data-mode="black" aria-pressed="true"><b>Ẩn danh tuyệt đối</b><span>Nền đen, chỉ có khung xương</span></button>
+        <button data-mode="align" aria-pressed="false"><b>Làm mờ nền</b><span>Để căn góc camera</span></button>
+        <button data-mode="face" aria-pressed="false"><b>Che khuôn mặt</b><span>Không bảo đảm khi đông người</span></button>
+      </div>
+      <p class="count" id="mode-count" hidden><span></span><button id="mode-more">Thêm 3 phút</button></p>
+      <button id="sharpen" class="wide" aria-pressed="true">Làm nét hình: bật</button>
+      <label class="range">Mức làm nét<output></output><input type="range" id="sharpen-pct" data-set="ui.sharpen_pct" min="10" max="100" step="10"></label>
+      <p class="fine" id="sharpen-note">Chỉ làm nét phần thân người ở chế độ Che khuôn mặt. Hai chế độ kia cố ý không có hình rõ. Không ảnh hưởng điểm và clip.</p>
+      <p class="fine">Clip luôn là khung xương trên nền đen, dù đang xem ở chế độ nào. Khung xương giấu hình ảnh, nhưng dáng đi vẫn có thể gợi ra người quen, nên đừng giữ clip lâu hơn cần thiết.</p>
+    </section>
+
+    <section>
+      <h2>Vùng cấm</h2>
+      <div class="two"><button id="zone-draw">Vẽ vùng cấm</button><button id="zone-reuse" hidden>Dùng lại vùng đã vẽ</button></div>
+      <ul class="zones" id="zones"></ul>
+      <p class="error" id="zone-error" role="alert"></p>
+      <label class="range">Ở trong bao lâu thì báo<output></output><input type="range" data-set="zone.dwell_s" min="0.5" max="10" step="0.5"></label>
+    </section>
+
+    <section>
+      <h2>Báo động</h2>
+      <button id="learned" class="wide" aria-pressed="true" hidden>AI học từ video: bật</button>
+      <button id="solo" class="wide" aria-pressed="false">Test 1 người</button>
+      <label class="range">Độ nhạy vung tay, đá<output></output><input type="range" data-set="violence.speed_sensitivity_pct" min="50" max="200" step="5"></label>
+      <label class="range">Khoảng cách áp sát<output></output><input type="range" data-set="violence.proximity_pct" min="60" max="160" step="5"></label>
+      <label class="range">Ngưỡng báo động<output></output><input type="range" data-set="violence.threshold_pct" min="50" max="95" step="1"></label>
+      <div class="two"><button id="siren" aria-pressed="true">Còi: bật</button><button id="siren-test">Thử còi</button></div>
+      <button id="reset" class="wide quiet">Khôi phục mặc định</button>
+    </section>
+    <p class="fine">Công cụ hỗ trợ, không thay người trực. Có nguy hiểm thì gọi 113.</p>
+  </aside>
+</main>
+
+<dialog id="welcome" aria-labelledby="welcome-title">
+  <h2 id="welcome-title">Giám sát ẩn danh</h2>
+  <p>Phần mềm chỉ vẽ khung xương trên nền đen. Hình thật không được ghi xuống ổ đĩa và không gửi ra khỏi máy này.</p>
+  <button id="begin" class="primary">Bắt đầu giám sát</button>
+  <p class="fine">Bấm nút này để trình duyệt cho phép còi báo động kêu.</p>
+</dialog>
+<dialog id="player" aria-labelledby="player-title">
+  <div class="log-head"><h2 id="player-title"></h2><button id="player-close">Đóng</button></div>
+  <video id="video" controls playsinline></video>
+</dialog>
+<dialog id="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title"></h2><p id="ask-text"></p>
+  <div class="two"><button id="ask-no">Giữ lại</button><button id="ask-yes" class="danger">Xoá</button></div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

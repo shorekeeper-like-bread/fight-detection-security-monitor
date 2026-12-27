@@ -1,0 +1,8 @@
+# Mặc định của Ultralytics 8.4.218, riêng track_buffer đổi từ 30 lên 45 khung.
+tracker_type: bytetrack
+track_high_thresh: 0.25
+track_low_thresh: 0.1
+new_track_thresh: 0.25
+track_buffer: 45
+match_thresh: 0.8
+fuse_score: True

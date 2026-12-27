@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/*.pt
+alerts/*
+logs/*
+config/*.json
+
+config/ultralytics/
+training/
+HANDOFF.md
+.claude/
+*.npz
+*.mp4
+.env
