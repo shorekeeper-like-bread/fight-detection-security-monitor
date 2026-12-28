@@ -14,3 +14,5 @@ HANDOFF.md
 *.npz
 *.mp4
 .env
+MASTER_PROMPT.md
+PHAN_BIEN_PROMPT.md

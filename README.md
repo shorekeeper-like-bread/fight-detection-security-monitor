@@ -2,7 +2,7 @@
 
 A local, offline web app that watches a phone camera, USB webcam or video file and raises an alarm when it sees a fight or someone entering a restricted zone. People are shown as skeletons on a black background, and the original picture is never written to disk.
 
-The interface and the user guide are in Vietnamese. See [HUONG_DAN_NHANH.md](HUONG_DAN_NHANH.md).
+Step-by-step guide: [QUICK_START.md](QUICK_START.md). The interface is in Vietnamese, and the guide explains each label in English.
 
 > This is an assistive tool, not a replacement for a human guard. It misses many real fights. See the results below before relying on it.
 

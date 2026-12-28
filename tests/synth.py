@@ -1,4 +1,4 @@
-"""Sinh chuỗi khung xương tổng hợp để kiểm công thức chấm điểm. Mô tả: MASTER_PROMPT.md, Phụ lục A.
+"""Sinh chuỗi khung xương tổng hợp để kiểm công thức chấm điểm.
 
 Đơn vị là chiều dài thân L, trục y hướng xuống. Đây không phải dữ liệu người thật.
 """

@@ -1,4 +1,4 @@
-"""Chấm điểm ẩu đả bằng động năng khớp chuẩn hoá. Công thức và lý do: docs/MASTER_PROMPT.md, Mục 7."""
+"""Chấm điểm ẩu đả bằng động năng khớp chuẩn hoá."""
 from __future__ import annotations
 
 import math
