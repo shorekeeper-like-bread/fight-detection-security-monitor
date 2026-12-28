@@ -1,6 +1,12 @@
 # Fight Detection Security Monitor
 
+[![CI](https://github.com/shorekeeper-like-bread/fight-detection-security-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/shorekeeper-like-bread/fight-detection-security-monitor/actions/workflows/ci.yml)
+
 A local, offline web app that watches a phone camera, USB webcam or video file and raises an alarm when it sees a fight or someone entering a restricted zone. People are shown as skeletons on a black background, and the original picture is never written to disk.
+
+![Two simulated people start to fight: the violence score rises past the threshold and the alarm bar appears](docs/images/fight-alarm.webp)
+
+*The real app watching two simulated skeletons. Clips it saves of real people look like this too. The interface is in Vietnamese; "ẨU ĐẢ" means "fight".*
 
 Step-by-step guide: [QUICK_START.md](QUICK_START.md). The interface is in Vietnamese, and the guide explains each label in English.
 
@@ -51,6 +57,8 @@ copy training\fightnet.pt models\
 ```powershell
 .venv\Scripts\python.exe -B -X utf8 -m pytest tests
 ```
+
+They use simulated skeletons and a fake camera, so no pose model or real footage is needed. CI runs them on Windows without a GPU.
 
 ## Datasets and credits
 
